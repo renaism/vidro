@@ -1,0 +1,6 @@
+---
+- name: Restart smbd service
+  ansible.builtin.systemd:
+    name: smbd
+    state: restarted
+  listen: restart smbd service

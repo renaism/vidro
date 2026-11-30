@@ -1,0 +1,8 @@
+---
+samba_shares:
+  - name: share
+    uid: 1001
+    user: share
+    gid: 1001
+    group: share
+    directory: /home/share

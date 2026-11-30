@@ -1,0 +1,20 @@
+[global]
+	server string = Vidro Samba Server
+	hosts deny = ALL
+	hosts allow = 192.168.0.0/16
+
+{% for share in samba_shares %}
+[{{ share.name }}]
+	path = {{ share.directory }}
+	guest ok = no
+	comment = {{ share.name }}
+	read only = no
+	browseable = yes
+	force directory mode = 0770
+	directory mask = 0700
+	valid users = "@{{ share.group }}"
+	force group = +{{ share.group }}
+	force create mode = 0660
+	create mask = 0600
+
+{% endfor %}

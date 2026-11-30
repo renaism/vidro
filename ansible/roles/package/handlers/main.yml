@@ -3,11 +3,11 @@
   ansible.builtin.stat:
     path: /var/run/reboot-required
     get_checksum: false
-  register: common_reboot_required_file
+  register: package_reboot_check
   listen: reboot if required
 
 - name: Reboot the system
   ansible.builtin.reboot:
     post_reboot_delay: 10
-  when: common_reboot_required_file.stat.exists
+  when: package_reboot_check.stat.exists
   listen: reboot if required

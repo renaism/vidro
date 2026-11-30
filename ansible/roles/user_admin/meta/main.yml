@@ -1,0 +1,8 @@
+---
+dependencies:
+  - role: user
+    vars:
+      user_username: "{{ admin_username }}"
+      user_password: "{{ admin_password }}"
+      user_sudo: true
+      user_ssh_keys: "{{ admin_ssh_keys }}"

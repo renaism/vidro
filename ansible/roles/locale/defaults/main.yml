@@ -1,0 +1,3 @@
+---
+locale_timezone: "{{ timezone | default('Etc/UTC') }}"
+locale_locales: "{{ locales | default(['en_US.UTF-8']) }}"

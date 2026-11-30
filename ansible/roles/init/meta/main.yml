@@ -1,0 +1,8 @@
+---
+dependencies:
+  - role: package_base
+    tags: package
+  - role: locale
+    tags: locale
+  - role: user_admin
+    tags: user

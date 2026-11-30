@@ -1,0 +1,37 @@
+---
+- name: Configure samba share
+  ansible.builtin.include_tasks: share_config.yml
+  loop: "{{ samba_shares }}"
+  loop_control:
+    loop_var: share
+
+- name: Configure admin user as samba user
+  block:
+    - name: Check if admin is a samba user
+      ansible.builtin.command:
+        cmd: "pdbedit -L -u {{ admin_username }}"
+      register: samba_user_admin_check
+      changed_when: false
+      failed_when: false
+
+    - name: Set samba password for admin user
+      ansible.builtin.shell:
+        cmd: "set -o pipefail && (echo '{{ admin_password }}'; echo '{{ admin_password }}') | smbpasswd -s -a {{ admin_username }}"
+      no_log: true
+      changed_when: true
+      when: samba_user_admin_check.rc != 0
+
+- name: Write smb.conf
+  ansible.builtin.template:
+    src: smb.conf.j2
+    dest: /etc/samba/smb.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: restart smbd service
+
+- name: Enable and start smbd service
+  ansible.builtin.systemd:
+    name: smbd
+    enabled: true
+    state: started

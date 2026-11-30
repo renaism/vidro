@@ -1,0 +1,7 @@
+---
+user_username: admin
+user_password: password
+user_shell: /bin/bash
+user_sudo: false
+user_groups: []
+user_ssh_keys: []

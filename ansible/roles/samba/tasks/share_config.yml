@@ -1,0 +1,48 @@
+---
+- name: Check share directory status
+  block:
+    - name: Get the share directory status
+      ansible.builtin.stat:
+        path: "{{ share.directory }}"
+      register: samba_share_directory
+
+    - name: Check if the share directory exists
+      ansible.builtin.assert:
+        that:
+          - samba_share_directory.stat.exists
+        quiet: true
+        fail_msg: "{{ share.directory }} does not exist. Check Proxmox bind mount configuration."
+
+    - name: Check the share directory ownership
+      ansible.builtin.assert:
+        that:
+          - samba_share_directory.stat.uid == share.uid
+          - samba_share_directory.stat.gid == share.gid
+        quiet: true
+        fail_msg: >
+          {{ share.directory }} does not belongs to {{ share.uid }}:{{ share.gid }}.
+          Check the directoy ownership in the Proxmox host
+
+- name: Create share user/group
+  tags: user
+  block:
+    - name: "Create share group: {{ share.group }}"
+      ansible.builtin.group:
+        name: "{{ share.group }}"
+        gid: "{{ share.gid }}"
+
+    - name: "Create share user: {{ share.user }}"
+      ansible.builtin.user:
+        name: "{{ share.user }}"
+        uid: "{{ share.uid }}"
+        group: "{{ share.group }}"
+        create_home: false
+        shell: /usr/sbin/nologin
+
+- name: Add admin user to the share group
+  ansible.builtin.user:
+    name: "{{ admin_username }}"
+    groups: "{{ share.group }}"
+    append: true
+  when: admin_username is defined
+  tags: user

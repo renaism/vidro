@@ -1,0 +1,6 @@
+---
+dependencies:
+  - role: package
+    vars:
+      package_upgrade: true
+      package_installs: "{{ base_packages }}"

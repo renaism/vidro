@@ -1,0 +1,33 @@
+---
+- name: "Create user: {{ user_username }}"
+  ansible.builtin.user:
+    name: "{{ user_username }}"
+    password: "{{ user_password | password_hash }}"
+    update_password: on_create
+    groups: "{{ user_groups }}"
+    append: true
+    shell: "{{ user_shell }}"
+  no_log: true
+
+- name: Check if sudo group exists
+  ansible.builtin.getent:
+    database: group
+    key: sudo
+    fail_key: false
+  when: user_sudo
+
+- name: "Add sudo group to {{ user_username }}"
+  ansible.builtin.user:
+    name: "{{ user_username }}"
+    groups: sudo
+    append: true
+  when:
+    - user_sudo
+    - ansible_facts.getent_group.sudo is not none
+
+- name: "Add SSH public keys for {{ user_username }}"
+  ansible.posix.authorized_key:
+    user: "{{ user_username }}"
+    key: "{{ lookup('file', item) }}"
+  loop: "{{ user_ssh_keys }}"
+  when: not ansible_check_mode

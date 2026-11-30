@@ -1,0 +1,54 @@
+---
+- name: Install NetBird via APT
+  when: ansible_facts["os_family"] == "Debian"
+  block:
+    - name: Download NetBird public key
+      ansible.builtin.get_url:
+        url: https://pkgs.netbird.io/debian/public.key
+        dest: /usr/share/keyrings/netbird.asc
+        mode: "0644"
+
+    - name: Dearmor NetBird GPG key
+      ansible.builtin.command:
+        cmd: gpg --dearmor --yes --output /usr/share/keyrings/netbird-archive-keyring.gpg /usr/share/keyrings/netbird.asc
+        creates: /usr/share/keyrings/netbird-archive-keyring.gpg
+
+    - name: Add NetBird APT repository
+      ansible.builtin.deb822_repository:
+        name: netbird
+        types: deb
+        uris: https://pkgs.netbird.io/debian
+        suites: stable
+        components: main
+        signed_by: /usr/share/keyrings/netbird-archive-keyring.gpg
+
+    - name: Install NetBird CLI
+      ansible.builtin.apt:
+        name: netbird
+        update_cache: true
+
+- name: Populate service facts
+  ansible.builtin.service_facts:
+
+- name: Start NetBird
+  when: ansible_facts['services']['netbird.service']['status'] | default() != ''
+  block:
+    - name: Enable and start NetBird service
+      ansible.builtin.systemd_service:
+        name: netbird
+        enabled: true
+        state: started
+
+    - name: Check NetBird connection
+      ansible.builtin.command:
+        cmd: netbird status --check ready
+      register: netbird_ready_check
+      changed_when: false
+      failed_when: false
+
+    - name: Register peer with Netbird
+      ansible.builtin.command:
+        cmd: "netbird up --setup-key {{ netbird_setup_key }}"
+      no_log: true
+      changed_when: true
+      when: netbird_ready_check.rc != 0
