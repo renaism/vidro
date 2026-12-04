@@ -7,7 +7,7 @@ module "ct_101_samba" {
     Manage file sharing via Samba.
 
     ### Configs
-    OpenTofu: [ct_101_samba.tf](https://git.vidro.renaism.com/renaism/vidro/src/branch/main/opentofu/ct_101_sambar.tf)
+    OpenTofu: [ct_101_samba.tf](https://git.vidro.renaism.com/renaism/vidro/src/branch/main/opentofu/ct_101_samba.tf)
 
     Ansible: [ct_101_samba.yml](https://git.vidro.renaism.com/renaism/vidro/src/branch/main/ansible/playbooks/ct_101_samba.yml)
     EOT
