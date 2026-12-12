@@ -91,4 +91,14 @@ resource "proxmox_virtual_environment_container" "this" {
   network_interface {
     name = "eth0"
   }
+
+  dynamic "idmap" {
+    for_each = var.idmaps
+    content {
+      type         = idmap.value.type
+      container_id = idmap.value.container_id
+      host_id      = idmap.value.host_id
+      size         = idmap.value.size
+    }
+  }
 }

@@ -103,3 +103,13 @@ variable "initialization" {
   })
   default = {}
 }
+
+variable "idmaps" {
+  type = list(object({
+    type         = string
+    container_id = number
+    host_id      = number
+    size         = number
+  }))
+  default = []
+}
