@@ -1,0 +1,12 @@
+---
+- name: "Create group: {{ group_name }}"
+  ansible.builtin.group:
+    name: "{{ group_name }}"
+    gid: "{{ group_gid if group_gid is not none else omit }}"
+
+- name: "Add user to group"
+  ansible.builtin.user:
+    name: "{{ item }}"
+    groups: "{{ group_name }}"
+    append: true
+  loop: "{{ group_users }}"
