@@ -1,0 +1,49 @@
+---
+- name: Add additional subuids to /etc/subuid
+  ansible.builtin.lineinfile:
+    path: /etc/subuid
+    line: "{{ podman_user }}:{{ item }}"
+    create: true
+    mode: "0644"
+  notify: "podman : migrate podman"
+  loop: "{{ podman_extra_subuids }}"
+
+- name: Add additional subgids to /etc/subgid
+  ansible.builtin.lineinfile:
+    path: /etc/subgid
+    line: "{{ podman_user }}:{{ item }}"
+    create: true
+    mode: "0644"
+  notify: "podman : migrate podman"
+  loop: "{{ podman_extra_subgids }}"
+
+- name: Enable linger for user
+  ansible.builtin.command:
+    cmd: "loginctl enable-linger {{ podman_user }}"
+    creates: "/var/lib/systemd/linger/{{ podman_user }}"
+
+- name: Start network-online.target on boot
+  when: "'ct_debian' in group_names"
+  block:
+    - name: Ensure multi-user.target.wants directory exists
+      ansible.builtin.file:
+        path: /etc/systemd/system/multi-user.target.wants
+        state: directory
+        mode: "0755"
+
+    - name: Link network-online.target inside multi-user.target.wants
+      ansible.builtin.file:
+        src: /usr/lib/systemd/system/network-online.target
+        dest: /etc/systemd/system/multi-user.target.wants/network-online.target
+        state: link
+      notify:
+        - "podman : reload systemd daemon"
+        - "podman : start network-online.target"
+
+- name: Configuration tasks to run as podman user
+  ansible.builtin.import_tasks: user.yml
+  become: true
+  become_user: "{{ podman_user }}"
+
+- name: Run migrate handler
+  ansible.builtin.meta: flush_handlers

@@ -1,0 +1,25 @@
+---
+- name: Migrate podman containers
+  ansible.builtin.command:
+    cmd: podman system migrate
+  changed_when: false
+  become: true
+  become_user: "{{ podman_user }}"
+  listen: migrate podman
+
+- name: Reload systemd daemon
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+  listen: reload systemd daemon
+
+- name: Reload user systemd daemon
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+    scope: user
+  listen: reload user systemd daemon
+
+- name: Start network-online.target
+  ansible.builtin.systemd_service:
+    name: network-online.target
+    state: started
+  listen: start network-online.target

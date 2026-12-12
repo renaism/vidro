@@ -1,0 +1,12 @@
+---
+- name: Create ~/.config/containers/systemd directory
+  ansible.builtin.file:
+    path: "/home/{{ podman_user }}/.config/containers/systemd"
+    state: directory
+    mode: "0775"
+
+- name: Create ~/containers/storage directory
+  ansible.builtin.file:
+    path: "/home/{{ podman_user }}/containers/storage"
+    state: directory
+    mode: "0775"

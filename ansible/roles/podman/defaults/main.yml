@@ -1,0 +1,8 @@
+---
+podman_user: "{{ admin_username }}"
+
+# Additional subuids and subgids to be added
+# in /etc/subuid and /etc/subgid.
+# Example: "100000:65536"
+podman_extra_subuids: []
+podman_extra_subgids: []
