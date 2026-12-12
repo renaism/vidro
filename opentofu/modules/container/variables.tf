@@ -62,6 +62,13 @@ variable "mount_points" {
   default = []
 }
 
+variable "devices" {
+  type = list(object({
+    path = string
+  }))
+  default = []
+}
+
 variable "features" {
   type = object({
     nesting = optional(bool, true)

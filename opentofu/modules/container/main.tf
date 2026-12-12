@@ -51,6 +51,13 @@ resource "proxmox_virtual_environment_container" "this" {
     }
   }
 
+  dynamic "device_passthrough" {
+    for_each = var.devices
+    content {
+      path = device_passthrough.value.path
+    }
+  }
+
   features {
     nesting = var.features.nesting
     keyctl  = var.features.keyctl
