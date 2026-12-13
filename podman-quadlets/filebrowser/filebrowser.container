@@ -1,0 +1,24 @@
+[Unit]
+Description=Filebrowser Quantum
+Documentation=https://filebrowserquantum.com/en/docs/
+
+[Container]
+Pod=filebrowser.pod
+ContainerName=filebrowser
+HostName=filebrowser
+
+Image=ghcr.io/gtsteffaniak/filebrowser:stable
+
+User=root
+Group=root
+GroupAdd=keep-groups
+
+Volume=/data/filebrowser:/home/filebrowser/data/
+Volume=/mnt/cloudbox:/folder/
+
+[Service]
+Restart=always
+TimeoutStartSec=300
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,34 @@
+---
+- name: CT105 (cloudbox)
+  hosts: ct_105_cloudbox
+  become: true
+  roles:
+    - role: init
+      tags: init
+    - role: group
+      vars:
+        group_name: cloudbox
+        group_gid: 1003
+        group_users: ["{{ admin_username }}"]
+      tags: group
+    - role: podman
+      tags: podman
+      vars:
+        podman_user: "{{ admin_username }}"
+        podman_extra_subgids:
+          - "1003:1"
+    - role: podman_pod
+      tags: [podman, filebrowser]
+      vars:
+        podman_pod_user: "{{ admin_username }}"
+        podman_pod_name: filebrowser
+        podman_pod_src: ../../podman-quadlets/filebrowser/filebrowser.pod
+        podman_pod_networks:
+          - name: filebrowser
+            src: ../../podman-quadlets/filebrowser/filebrowser.network
+        podman_pod_containers:
+          - name: filebrowser
+            src: ../../podman-quadlets/filebrowser/filebrowser.container
+        podman_pod_files:
+          - src: ../../podman-quadlets/filebrowser/config.yaml
+            dest: "/data/filebrowser/"

@@ -1,0 +1,8 @@
+[Pod]
+Network=filebrowser.network
+PodName=filebrowser
+
+GIDMap=+g1003:@1003
+
+# Filebrowser UI
+PublishPort=8080:8080
