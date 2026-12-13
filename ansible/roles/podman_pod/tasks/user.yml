@@ -1,0 +1,53 @@
+---
+- name: Copy pod quadlet file
+  ansible.builtin.copy:
+    src: "{{ podman_pod_src }}"
+    dest: "/home/{{ podman_pod_user }}/.config/containers/systemd/"
+    mode: "0644"
+  notify: "podman_pod : reload user systemd daemon"
+
+- name: Copy network quadlet files
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "/home/{{ podman_pod_user }}/.config/containers/systemd/"
+    mode: "0644"
+  loop: "{{ podman_pod_networks }}"
+  notify: "podman_pod : reload user systemd daemon"
+
+- name: Copy container quadlet files
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "/home/{{ podman_pod_user }}/.config/containers/systemd/"
+    mode: "0644"
+  loop: "{{ podman_pod_containers }}"
+  notify: "podman_pod : reload user systemd daemon"
+
+- name: Create required directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0775"
+  loop: "{{ podman_pod_dirs }}"
+
+- name: Copy required files
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    mode: "0644"
+  loop: "{{ podman_pod_files }}"
+
+- name: Run daemon reload handler
+  ansible.builtin.meta: flush_handlers
+
+- name: Start network services
+  ansible.builtin.systemd_service:
+    name: "{{ item.name }}-network"
+    state: started
+    scope: user
+  loop: "{{ podman_pod_networks }}"
+
+- name: Start pod service
+  ansible.builtin.systemd_service:
+    name: "{{ podman_pod_name }}-pod"
+    state: started
+    scope: user

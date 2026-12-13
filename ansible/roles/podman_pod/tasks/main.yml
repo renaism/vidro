@@ -1,0 +1,5 @@
+---
+- name: "Run tasks as podman user"
+  ansible.builtin.import_tasks: user.yml
+  become: true
+  become_user: "{{ podman_pod_user }}"

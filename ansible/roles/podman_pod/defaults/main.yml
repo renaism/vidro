@@ -1,0 +1,22 @@
+---
+podman_pod_user: "{{ admin_username }}"
+
+# podman_pod_name: example
+# podman_pod_src: ./example.pod
+# podman_pod_networks:
+#   - name: example
+#     src: ./example.network
+# podman_pod_containers:
+#   - name: example
+#     src: ./example.container
+# podman_pod_files:
+#   - src: example.conf
+#     dest: ./example.conf
+# podman_pod_dirs: [/path/example/]
+
+podman_pod_name:
+podman_pod_src:
+podman_pod_networks: []
+podman_pod_containers: []
+podman_pod_files: []
+podman_pod_dirs: []
