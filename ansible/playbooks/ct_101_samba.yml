@@ -7,3 +7,11 @@
       tags: init
     - role: samba
       tags: samba
+      vars:
+        samba_shares:
+          - name: media
+            uid: 1001
+            user: media
+            gid: 1001
+            group: media
+            directory: /mnt/media
