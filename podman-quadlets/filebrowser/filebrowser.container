@@ -16,6 +16,8 @@ GroupAdd=keep-groups
 Volume=/data/filebrowser:/home/filebrowser/data/
 Volume=/mnt/cloudbox:/folder/
 
+PodmanArgs=--umask=0002
+
 [Service]
 Restart=always
 TimeoutStartSec=300

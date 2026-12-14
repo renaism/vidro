@@ -3,6 +3,9 @@ http:
 
 server:
   cacheDir: /home/filebrowser/data/tmp
+  filesystem:
+    createFilePermission: "0660"
+    createDirectoryPermission: "2770"
   sources:
     - path: /folder
       config:
