@@ -6,3 +6,22 @@
   become: true
   become_user: "{{ podman_pod_user }}"
   listen: reload user systemd daemon
+
+- name: Restart network services
+  ansible.builtin.systemd_service:
+    name: "{{ item.name }}-network"
+    state: started
+    scope: user
+  become: true
+  become_user: "{{ podman_pod_user }}"
+  loop: "{{ podman_pod_networks }}"
+  listen: restart network services
+
+- name: Restart pod service
+  ansible.builtin.systemd_service:
+    name: "{{ podman_pod_name }}-pod"
+    state: restarted
+    scope: user
+  become: true
+  become_user: "{{ podman_pod_user }}"
+  listen: restart pod service
