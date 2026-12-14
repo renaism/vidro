@@ -16,3 +16,6 @@
         update_cache: "{{ package_update_cache }}"
         cache_valid_time: 3600
       notify: reboot if required
+
+- name: Run reboot handler
+  ansible.builtin.meta: flush_handlers
